@@ -3,6 +3,6 @@
 // Use the PUBLIC key only (anon / publishable). Never put the service_role / secret key here.
 // Leave them empty to run without Supabase.
 window.SQ_CONFIG = {
-  supabaseUrl: "",   // e.g. "https://abcdefghijkl.supabase.co"
-  supabaseKey: ""    // anon key (starts with eyJ...) or publishable key (sb_publishable_...)
+  supabaseUrl: "https://bfbihaazxldlevlmgycq.supabase.co",
+  supabaseKey: "sb_publishable_4F18qKThmpBhNn0RvWo6MA_B6bK4zWC"
 };
