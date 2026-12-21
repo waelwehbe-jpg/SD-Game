@@ -107,6 +107,24 @@ th,td{padding:8px;border-bottom:1px solid var(--line);text-align:start;white-spa
 .tools button{border:2px solid var(--line);background:var(--field);color:var(--ink);border-radius:12px;min-height:44px;padding:6px 14px;font-weight:700;cursor:pointer}
 .warn{background:#fff3c4;color:#5a4300;border-radius:12px;padding:8px 12px;font-size:14px;margin:0 0 12px;display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* end-of-game celebration */
+#cele{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(7,19,72,.82);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#cele[hidden]{display:none}
+#confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cele-box{position:relative;background:#fff;color:var(--ink);border-radius:28px;padding:28px 24px 24px;max-width:420px;width:100%;text-align:center;box-shadow:0 14px 0 rgba(0,0,0,.25);animation:celeIn .55s cubic-bezier(.2,1.4,.4,1) both}
+.cele-box img{height:110px;width:auto;margin-top:-80px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3));animation:logoHop 1.2s ease-in-out .5s 2}
+.bravo{margin:6px 0 0;font-size:clamp(48px,13vw,72px);line-height:1;font-weight:800;color:var(--yel);text-shadow:0 4px 0 #c99a00,0 8px 16px rgba(201,154,0,.35);animation:bravo .7s cubic-bezier(.2,1.6,.4,1) .25s both}
+.c1,.c2,.cscore{margin:8px 0 0;line-height:1.25;font-weight:800;opacity:0;animation:up .5s ease-out both}
+.c1{font-size:24px;animation-delay:.7s}
+.cscore{font-size:20px;color:#1238a8;animation-delay:.95s}
+.c2{font-size:19px;color:var(--soft);animation-delay:1.45s}
+.c2.need{font-size:22px;color:var(--cor);animation-delay:1.2s}
+#celeOk{margin-top:18px;opacity:0;animation:up .5s ease-out 1.75s both}
+@keyframes celeIn{from{transform:scale(.5) translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes bravo{0%{transform:scale(0) rotate(-12deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes up{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@keyframes logoHop{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-16px) rotate(-8deg)}60%{transform:translateY(0) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.c1,.c2,.cscore,#celeOk{opacity:1}}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
 .pop{animation:pop .35s ease-out}
 </style>
@@ -189,6 +207,18 @@ th,td{padding:8px;border-bottom:1px solid var(--line);text-align:start;white-spa
 </div>
 </section>
 </main>
+<div id="cele" hidden role="dialog" aria-modal="true" aria-labelledby="celeT">
+<canvas id="confetti"></canvas>
+<div class="cele-box">
+<img src="logo.png" alt="" width="136" height="200">
+<p class="bravo" id="celeT" data-t="bravo">Bravo!</p>
+<p class="c1" id="celeGood">You crushed it!</p>
+<p class="cscore" id="celeScore"></p>
+<p class="c2 need" data-t="celeNeed">We need people like you with us!</p>
+<p class="c2" data-t="celeSoon">Come on, see you with us soon!</p>
+<button class="go" type="button" id="celeOk" data-t="celeOk">Let's go!</button>
+</div>
+</div>
 
 <script src="config.js"></script>
 <script>
@@ -201,7 +231,7 @@ phGrade:"e.g. Grade 10",phSection:"e.g. B",phProgram:"e.g. American – Regular"
 start:"Start the game",privacy:"Your name, phone number and class are saved so the organizers can contact you later. Only your name, class and score appear on the leaderboard.",
 lbT:"Leaderboard",lbEmpty:"No scores yet. Be the first!",lbLoad:"Loading scores…",lbSlow:"Scores can't be reached right now.",
 qLbl:"Question",score:"Score",date:"Date",pts:"points",kCor:"correct",kRank:"rank",kStreak:"best streak",nextP:"Next player",
-org:"Lebanese Scout Association",adminT:"Player contacts (organizers only)",endBtn:"End game",endQ:"End the game now? Your score so far will be saved.",endYes:"Yes, end",endNo:"Keep playing",endSaved:n=>`Game ended. ${n} points saved.`,copy:"Copy as CSV",dl:"Download CSV",copied:"Copied!",copyFail:"Copy failed",
+org:"Lebanese Scout Association",adminT:"Player contacts (organizers only)",endBtn:"End game",endQ:"End the game now? Your score so far will be saved.",endYes:"Yes, end",endNo:"Keep playing",endSaved:n=>`Game ended. ${n} points saved.`,bravo:"Boom! Bravo!",celeGood:["You crushed it!","What a performance!","You've got real leader energy!","That was champion level!"],celeNeed:"We need people like you with us!",celeSoon:"Come on, see you with us soon!",celeOk:"Let's go!",celePts:n=>`${n} points`,copy:"Copy as CSV",dl:"Download CSV",copied:"Copied!",copyFail:"Copy failed",
 errReq:"Please fill in every field.",errPhone:"Please enter a valid phone number.",
 right:["Correct!","Nailed it!","Awesome!","Spot on!"],wrong:"Not quite! The answer is highlighted.",late:"Time's up!",streak:"in a row!",
 hi:n=>`Well done, ${n}!`,saved:"Your score is on the leaderboard.",saving:"Saving your score…",
@@ -214,7 +244,7 @@ phGrade:"مثلاً الصف العاشر",phSection:"مثلاً B",phProgram:"�
 start:"ابدأ اللعبة",privacy:"يُحفظ اسمك ورقم هاتفك وصفك ليتمكن المنظمون من التواصل معك لاحقاً. يظهر فقط اسمك وصفك ونتيجتك على لوحة المتصدرين.",
 lbT:"لوحة المتصدرين",lbEmpty:"لا نتائج بعد. كن الأول!",lbLoad:"جارٍ تحميل النتائج…",lbSlow:"تعذر الوصول إلى النتائج حالياً.",
 qLbl:"السؤال",score:"النقاط",date:"التاريخ",pts:"نقطة",kCor:"إجابات صحيحة",kRank:"الترتيب",kStreak:"أفضل سلسلة",nextP:"اللاعب التالي",
-org:"جمعية الكشاف اللبناني",adminT:"بيانات اللاعبين (للمنظمين فقط)",endBtn:"إنهاء اللعبة",endQ:"إنهاء اللعبة الآن؟ ستُحفظ نتيجتك حتى الآن.",endYes:"نعم، أنهِ",endNo:"أكمل اللعب",endSaved:n=>`انتهت اللعبة. تم حفظ ${n} نقطة.`,copy:"نسخ كملف CSV",dl:"تنزيل CSV",copied:"تم النسخ!",copyFail:"تعذر النسخ",
+org:"جمعية الكشاف اللبناني",adminT:"بيانات اللاعبين (للمنظمين فقط)",endBtn:"إنهاء اللعبة",endQ:"إنهاء اللعبة الآن؟ ستُحفظ نتيجتك حتى الآن.",endYes:"نعم، أنهِ",endNo:"أكمل اللعب",endSaved:n=>`انتهت اللعبة. تم حفظ ${n} نقطة.`,bravo:"بووم! برافو!",celeGood:["كنت رائعاً!","يا له من أداء!","عندك روح قائد حقيقي!","هذا مستوى الأبطال!"],celeNeed:"نحن بحاجة لأشخاص مثلك معنا!",celeSoon:"يلّا، نراك معنا قريباً!",celeOk:"يلّا!",celePts:n=>`${n} نقطة`,copy:"نسخ كملف CSV",dl:"تنزيل CSV",copied:"تم النسخ!",copyFail:"تعذر النسخ",
 errReq:"يرجى تعبئة جميع الحقول.",errPhone:"يرجى إدخال رقم هاتف صحيح.",
 right:["صحيح!","أحسنت!","رائع!","ممتاز!"],wrong:"ليس تماماً! الإجابة الصحيحة مظللة.",late:"انتهى الوقت!",streak:"على التوالي!",
 hi:n=>`أحسنت يا ${n}!`,saved:"نتيجتك على لوحة المتصدرين.",saving:"جارٍ حفظ نتيجتك…",
@@ -249,6 +279,7 @@ function applyLang(){
   renderBoard();
   if(S.screen==="sQuiz")renderQ(true);
   if(S.screen==="sRes")renderRes();
+  if(!$("cele").hidden)fillCele();
 }
 function show(id){S.screen=id;document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));scrollTo(0,0)}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -347,9 +378,41 @@ async function saveResult(r){
   return id;
 }
 const gameData=()=>({player:S.player,pid:S.pid,regP,score:S.score,correct:S.correct,lang:S.lang});
+/* ---------- celebration ---------- */
+let confettiRaf=0,celeTimer=0,cele={i:0,score:0};
+function fillCele(){const g=t("celeGood");$("celeGood").textContent=g[cele.i%g.length];$("celeScore").textContent=cele.score>0?t("celePts")(cele.score):"";$("celeScore").hidden=!(cele.score>0)}
+function celebrate(score){
+  const box=$("cele");
+  cele={i:Math.floor(Math.random()*4),score};fillCele();
+  // restart the CSS animations each time
+  const card=box.querySelector(".cele-box");box.hidden=false;card.style.animation="none";card.offsetHeight;card.style.animation="";
+  [...card.children].forEach(el=>{el.style.animation="none";el.offsetHeight;el.style.animation=""});
+  $("celeOk").focus({preventScroll:true});
+  clearTimeout(celeTimer);celeTimer=setTimeout(closeCele,10000);
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)confetti();
+}
+function closeCele(){clearTimeout(celeTimer);cancelAnimationFrame(confettiRaf);$("cele").hidden=true}
+function confetti(){
+  const cv=$("confetti"),cx=cv.getContext("2d"),dpr=Math.min(devicePixelRatio||1,2);
+  const W=cv.width=innerWidth*dpr,H=cv.height=innerHeight*dpr;
+  const cols=["#ffcc29","#ff5b4f","#2f6bf2","#16a36a","#ffffff","#1b8a3a","#e8434f"];
+  const P=Array.from({length:innerWidth<600?110:170},(_,i)=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.55,
+    vx:(Math.random()-.5)*16*dpr,vy:-(8+Math.random()*12)*dpr,s:(6+Math.random()*8)*dpr,r:Math.random()*6,vr:(Math.random()-.5)*.3,
+    c:cols[i%cols.length],round:Math.random()<.3}));
+  const t0=performance.now();cancelAnimationFrame(confettiRaf);
+  const step=now=>{const el=now-t0;cx.clearRect(0,0,W,H);
+    for(const p of P){p.vy+=.32*dpr;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+      cx.save();cx.globalAlpha=Math.max(0,1-el/4500);cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;
+      if(p.round){cx.beginPath();cx.arc(0,0,p.s/2,0,7);cx.fill()}else cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}
+    if(el<4500)confettiRaf=requestAnimationFrame(step);else cx.clearRect(0,0,W,H)};
+  confettiRaf=requestAnimationFrame(step);
+}
+$("celeOk").addEventListener("click",closeCele);
+$("cele").addEventListener("click",e=>{if(e.target.id==="cele")closeCele()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("cele").hidden)closeCele()});
 async function finish(){
   clearInterval(timerId);$("progBar").style.width="100%";
-  show("sRes");renderRes();
+  show("sRes");renderRes();celebrate(S.score);
   if(!SB&&!db){$("saveMsg").textContent=t("noDb");return}
   $("saveMsg").textContent=t("saving");
   const r=gameData();if(SB)lastId=r.pid;
@@ -373,7 +436,7 @@ $("endYes").addEventListener("click",async()=>{
   clearInterval(timerId);clearTimeout(nextId);pausedLeft=null;
   $("endAsk").hidden=true;$("endBtn").hidden=false;
   const r=gameData(),msg=$("homeMsg");
-  goHome();
+  goHome();celebrate(r.score);
   if(!SB&&!db){msg.textContent="";return}
   msg.textContent=t("saving");
   try{await saveResult(r);msg.textContent=t("endSaved")(r.score)}
