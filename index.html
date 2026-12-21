@@ -74,6 +74,13 @@ h2{margin:0 0 12px;font-size:26px;line-height:1.1}
 .opt .k{flex:none;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:20px}
 .o0{background:#e8434f}.o1{background:#2f6bf2}.o2{background:#e3a100}.o3{background:#16a36a}
 .opt.dim{opacity:.35}.opt.right{outline:5px solid #fff;opacity:1}.opt.wrong{opacity:.6;text-decoration:line-through}
+.endbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:10px}
+.endbar .pill{background:rgba(255,255,255,.12)}
+#endAsk{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;font-weight:700}
+#endAsk[hidden]{display:none}
+#endYes{background:var(--cor)}
+.toast{background:#e9fbf2;color:#0b5a36;border-radius:12px;padding:8px 12px;font-weight:700;margin:0 0 12px}
+.toast:empty{display:none}
 .fb{min-height:44px;margin-top:14px;font-size:22px;font-weight:800;text-align:center}
 .streak{color:var(--yel)}
 /* result */
@@ -115,6 +122,7 @@ th,td{padding:8px;border-bottom:1px solid var(--line);text-align:start;white-spa
 <p class="lead" data-t="heroL">15 quick questions, picked at random from 300. Answer fast for bonus points and climb the leaderboard!</p>
 <ul class="cats"><li class="c-p" data-t="catp">Presentation & body language</li><li class="c-l" data-t="catl">Leadership</li><li class="c-v" data-t="catv">Volunteering & scouting</li><li class="c-g" data-t="catg">General knowledge</li></ul>
 <p class="warn" id="noDb"></p>
+<p class="toast" id="homeMsg" role="status"></p>
 <form id="reg" novalidate>
 <div class="full"><label for="fName" data-t="fName">Full name</label><input id="fName" autocomplete="name" required></div>
 <div class="full"><label for="fPhone" data-t="fPhone">Phone number</label><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" required></div>
@@ -152,6 +160,8 @@ th,td{padding:8px;border-bottom:1px solid var(--line);text-align:start;white-spa
 </div>
 <div class="opts" id="opts"></div>
 <div class="fb" id="fb" role="status"></div>
+<div class="endbar"><button class="pill" type="button" id="endBtn" data-t="endBtn">End game</button>
+<span id="endAsk" hidden><span data-t="endQ">End the game now? Your score so far will be saved.</span><button class="pill" type="button" id="endYes" data-t="endYes">Yes, end</button><button class="pill" type="button" id="endNo" data-t="endNo">Keep playing</button></span></div>
 </section>
 
 <!-- RESULT -->
@@ -185,7 +195,7 @@ phGrade:"e.g. Grade 10",phSection:"e.g. B",phProgram:"e.g. American – Regular"
 start:"Start the game",privacy:"Your name, phone number and class are saved so the organizers can contact you later. Only your name, class and score appear on the leaderboard.",
 lbT:"Leaderboard",lbEmpty:"No scores yet. Be the first!",lbLoad:"Loading scores…",lbSlow:"Scores can't be reached right now.",
 qLbl:"Question",score:"Score",date:"Date",pts:"points",kCor:"correct",kRank:"rank",kStreak:"best streak",nextP:"Next player",
-adminT:"Player contacts (organizers only)",copy:"Copy as CSV",dl:"Download CSV",copied:"Copied!",copyFail:"Copy failed",
+adminT:"Player contacts (organizers only)",endBtn:"End game",endQ:"End the game now? Your score so far will be saved.",endYes:"Yes, end",endNo:"Keep playing",endSaved:n=>`Game ended. ${n} points saved.`,copy:"Copy as CSV",dl:"Download CSV",copied:"Copied!",copyFail:"Copy failed",
 errReq:"Please fill in every field.",errPhone:"Please enter a valid phone number.",
 right:["Correct!","Nailed it!","Awesome!","Spot on!"],wrong:"Not quite! The answer is highlighted.",late:"Time's up!",streak:"in a row!",
 hi:n=>`Well done, ${n}!`,saved:"Your score is on the leaderboard.",saving:"Saving your score…",
@@ -198,7 +208,7 @@ phGrade:"مثلاً الصف العاشر",phSection:"مثلاً B",phProgram:"�
 start:"ابدأ اللعبة",privacy:"يُحفظ اسمك ورقم هاتفك وصفك ليتمكن المنظمون من التواصل معك لاحقاً. يظهر فقط اسمك وصفك ونتيجتك على لوحة المتصدرين.",
 lbT:"لوحة المتصدرين",lbEmpty:"لا نتائج بعد. كن الأول!",lbLoad:"جارٍ تحميل النتائج…",lbSlow:"تعذر الوصول إلى النتائج حالياً.",
 qLbl:"السؤال",score:"النقاط",date:"التاريخ",pts:"نقطة",kCor:"إجابات صحيحة",kRank:"الترتيب",kStreak:"أفضل سلسلة",nextP:"اللاعب التالي",
-adminT:"بيانات اللاعبين (للمنظمين فقط)",copy:"نسخ كملف CSV",dl:"تنزيل CSV",copied:"تم النسخ!",copyFail:"تعذر النسخ",
+adminT:"بيانات اللاعبين (للمنظمين فقط)",endBtn:"إنهاء اللعبة",endQ:"إنهاء اللعبة الآن؟ ستُحفظ نتيجتك حتى الآن.",endYes:"نعم، أنهِ",endNo:"أكمل اللعب",endSaved:n=>`انتهت اللعبة. تم حفظ ${n} نقطة.`,copy:"نسخ كملف CSV",dl:"تنزيل CSV",copied:"تم النسخ!",copyFail:"تعذر النسخ",
 errReq:"يرجى تعبئة جميع الحقول.",errPhone:"يرجى إدخال رقم هاتف صحيح.",
 right:["صحيح!","أحسنت!","رائع!","ممتاز!"],wrong:"ليس تماماً! الإجابة الصحيحة مظللة.",late:"انتهى الوقت!",streak:"على التوالي!",
 hi:n=>`أحسنت يا ${n}!`,saved:"نتيجتك على لوحة المتصدرين.",saving:"جارٍ حفظ نتيجتك…",
@@ -218,7 +228,7 @@ async function sb(path,body){
   const tx=await r.text();return tx?JSON.parse(tx):null;
 }
 const newId=()=>crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
-let regP=null;
+let regP=null,nextId=0,pausedLeft=null;
 let BANK=[],db=null,uid=null,dl=null,board=[],contacts=[],timerId=0,locked=false,lastId=null;
 let S={lang:"en",screen:"sHome",player:null,deck:[],i:0,score:0,correct:0,streak:0,best:0};
 
@@ -274,9 +284,9 @@ function renderQ(langOnly){
   if(d.pick!==null){markAnswer(d)}
   else if(!langOnly){$("fb").textContent="";startTimer()}
 }
-function startTimer(){
+function startTimer(sec=TIME){
   clearInterval(timerId);locked=false;
-  const end=Date.now()+TIME*1000;S.qEnd=end;
+  const end=Date.now()+sec*1000;S.qEnd=end;
   const tick=()=>{const left=Math.max(0,(end-Date.now())/1000);
     $("tNum").textContent=Math.ceil(left);
     $("tRing").style.strokeDashoffset=169.6*(1-left/TIME);
@@ -288,7 +298,7 @@ $("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(b)ans
 addEventListener("keydown",e=>{if(S.screen!=="sQuiz")return;const k="abcd".indexOf(e.key.toLowerCase());const n="1234".indexOf(e.key);const pos=k>=0?k:n;
   if(pos>=0){const b=$("opts").children[pos];if(b)answer(+b.dataset.oi)}});
 function answer(oi){
-  if(locked)return;const d=S.deck[S.i];if(!d||d.pick!==null)return;
+  if(locked||!$("endAsk").hidden)return;const d=S.deck[S.i];if(!d||d.pick!==null)return;
   locked=true;clearInterval(timerId);
   const left=Math.max(0,(S.qEnd-Date.now())/1000);
   d.pick=oi;const ok=oi===0;
@@ -300,7 +310,7 @@ function answer(oi){
   }else{S.streak=0;msg=oi===-1?t("late"):t("wrong")}
   markAnswer(d);
   $("fb").innerHTML=msg;$("qScore").textContent=S.score;
-  setTimeout(next,ok?1300:2200);
+  nextId=setTimeout(next,ok?1300:2200);
 }
 function markAnswer(d){
   [...$("opts").children].forEach(b=>{const oi=+b.dataset.oi;b.disabled=true;
@@ -313,34 +323,58 @@ function next(){
 }
 
 /* ---------- results & saving ---------- */
+// Save one finished (or ended) game. r = a copy of the game's data, so the screen can move on meanwhile.
+async function saveResult(r){
+  if(SB){
+    const p=r.player,reg=()=>sb("players",{id:r.pid,name:p.name,phone:p.phone,grade:p.grade,section:p.section,program:p.program,lang:r.lang});
+    // the sign-up was sent at Start; if it failed (or the page reloaded), send it again. 409 = already saved.
+    try{if(!r.regP)throw 0;await r.regP}catch{try{await reg()}catch(e){if(!String(e.message).startsWith("409"))throw e}}
+    await sb("rpc/submit_score",{p_id:r.pid,p_score:r.score,p_correct:r.correct});
+    await loadSbBoard();return r.pid;
+  }
+  if(!db)throw new Error("nodb");
+  const p=r.player,at=Date.now(),id="r"+at.toString(36)+Math.random().toString(36).slice(2,7);
+  await db.collection("scores").doc(id).set({name:p.name,grade:p.grade,section:p.section,program:p.program,score:r.score,correct:r.correct,at});
+  if(!uid)throw new Error("no user id");
+  const mine=db.doc("contacts/"+uid);
+  await mine.collection("e").doc(id).set({name:p.name,phone:p.phone,grade:p.grade,section:p.section,program:p.program,score:r.score,correct:r.correct,lang:r.lang,at});
+  await mine.set({last:at});
+  return id;
+}
+const gameData=()=>({player:S.player,pid:S.pid,regP,score:S.score,correct:S.correct,lang:S.lang});
 async function finish(){
   clearInterval(timerId);$("progBar").style.width="100%";
   show("sRes");renderRes();
-  if(SB){
-    $("saveMsg").textContent=t("saving");lastId=S.pid;
-    try{
-      const p=S.player,reg=()=>sb("players",{id:S.pid,name:p.name,phone:p.phone,grade:p.grade,section:p.section,program:p.program,lang:S.lang});
-      // the sign-up was sent at Start; if it failed (or the page reloaded), send it again. 409 = already saved.
-      try{if(!regP)throw 0;await regP}catch{try{await reg()}catch(e){if(!String(e.message).startsWith("409"))throw e}}
-      await sb("rpc/submit_score",{p_id:S.pid,p_score:S.score,p_correct:S.correct});
-      $("saveMsg").textContent=t("saved");await loadSbBoard();
-    }catch(err){$("saveMsg").textContent=t("saveFail");console.warn(err)}
-    renderRes();return;
-  }
-  if(!db){$("saveMsg").textContent=t("noDb");return}
+  if(!SB&&!db){$("saveMsg").textContent=t("noDb");return}
   $("saveMsg").textContent=t("saving");
-  const p=S.player,at=Date.now(),id="r"+at.toString(36)+Math.random().toString(36).slice(2,7);
-  lastId=id;
-  try{
-    await db.collection("scores").doc(id).set({name:p.name,grade:p.grade,section:p.section,program:p.program,score:S.score,correct:S.correct,at});
-    if(!uid)throw new Error("no user id");
-    const mine=db.doc("contacts/"+uid);
-    await mine.collection("e").doc(id).set({name:p.name,phone:p.phone,grade:p.grade,section:p.section,program:p.program,score:S.score,correct:S.correct,lang:S.lang,at});
-    await mine.set({last:at});
-    $("saveMsg").textContent=t("saved");
-  }catch(err){$("saveMsg").textContent=t("saveFail");console.warn(err)}
+  const r=gameData();if(SB)lastId=r.pid;
+  try{lastId=await saveResult(r);$("saveMsg").textContent=t("saved")}
+  catch(err){$("saveMsg").textContent=t("saveFail");console.warn(err)}
   renderRes();
 }
+/* ---------- end game early ---------- */
+$("endBtn").addEventListener("click",()=>{
+  if(S.screen!=="sQuiz")return;
+  const d=S.deck[S.i];
+  if(d&&d.pick===null){clearInterval(timerId);pausedLeft=Math.max(1,(S.qEnd-Date.now())/1000)}
+  $("endBtn").hidden=true;$("endAsk").hidden=false;$("endNo").focus();
+});
+$("endNo").addEventListener("click",()=>{
+  $("endAsk").hidden=true;$("endBtn").hidden=false;
+  const d=S.deck[S.i];if(d&&d.pick===null&&pausedLeft!==null)startTimer(pausedLeft);
+  pausedLeft=null;
+});
+$("endYes").addEventListener("click",async()=>{
+  clearInterval(timerId);clearTimeout(nextId);pausedLeft=null;
+  $("endAsk").hidden=true;$("endBtn").hidden=false;
+  const r=gameData(),msg=$("homeMsg");
+  goHome();
+  if(!SB&&!db){msg.textContent="";return}
+  msg.textContent=t("saving");
+  try{await saveResult(r);msg.textContent=t("endSaved")(r.score)}
+  catch(err){msg.textContent=t("saveFail");console.warn(err)}
+  setTimeout(()=>{if(msg.textContent===t("endSaved")(r.score))msg.textContent=""},8000);
+});
 function renderRes(){
   const p=S.player||{name:""};
   $("resHi").textContent=t("hi")(p.name.split(" ")[0]);
@@ -352,10 +386,11 @@ function renderRes(){
   $("kRank").textContent=idx>=0?"#"+(idx+1):(lastId?"–":"–");
   renderBoard();
 }
-$("nextP").addEventListener("click",()=>{
+function goHome(){
   ["fName","fPhone","fGrade","fSection","fProgram"].forEach(id=>$(id).value="");
-  S.player=null;S.deck=[];lastId=null;show("sHome");$("fName").focus();
-});
+  S.player=null;S.deck=[];S.pid=null;regP=null;lastId=null;$("homeMsg").textContent="";show("sHome");$("fName").focus();
+}
+$("nextP").addEventListener("click",goHome);
 
 /* ---------- leaderboard ---------- */
 let lbState="load";
