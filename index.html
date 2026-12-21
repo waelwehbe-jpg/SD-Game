@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skills Quest</title>
+<meta name="claude:search" content="A bilingual English and Arabic multiple-choice quiz game for students about presentation skills, body language, leadership, volunteering and scouting, plus fun general knowledge. Each player registers, gets 15 random questions from a bank of 300 with a timer and points, and lands on a live leaderboard. Bright blue and yellow game-show look, like a trivia game or Kahoot-style quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#1238a8,#0a1a4f);--bg2:light-dark(#0e2c86,#071338);
+--card:light-dark(#ffffff,#13245e);--ink:light-dark(#10183a,#eef2ff);--soft:light-dark(#5a6488,#a9b4dd);
+--line:light-dark(#dfe4f3,#26387a);--yel:#ffcc29;--cor:#ff5b4f;--ok:#22c37a;--field:light-dark(#f3f5fc,#0d1b4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:#fff;font:17px/1.5 "Baloo Bhaijaan 2",system-ui,sans-serif;overflow-x:clip;
+background-image:radial-gradient(circle at 15% 10%,rgba(255,204,41,.18) 0 120px,transparent 121px),radial-gradient(circle at 92% 85%,rgba(255,91,79,.18) 0 160px,transparent 161px)}
+button,input{font:inherit}
+header{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto;padding:14px 18px}
+header h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.05;font-weight:800;letter-spacing:-.5px}
+header h1 span{color:var(--yel)}
+.badge{width:52px;height:52px;flex:none}
+.sp{flex:1}
+.pill{border:0;border-radius:999px;padding:8px 16px;min-height:44px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;cursor:pointer}
+.pill:hover{background:rgba(255,255,255,.24)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+main{max-width:1180px;margin:0 auto;padding:6px 18px 40px}
+.screen{display:none}.screen.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:22px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);color:var(--ink);border-radius:22px;padding:22px;box-shadow:0 10px 0 rgba(0,0,0,.18)}
+.hero{font-size:clamp(30px,5vw,48px);line-height:1.05;font-weight:800;margin:0 0 6px}
+.lead{color:var(--soft);margin:0 0 16px;max-width:60ch}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.cats li{padding:4px 12px;border-radius:999px;font-weight:700;font-size:14px;color:#10183a}
+.c-p{background:#ffcc29}.c-l{background:#7fd3ff}.c-v{background:#8ef0b7}.c-g{background:#ffb3ab}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.full{grid-column:1/-1}
+label{display:block;font-weight:700;font-size:15px;margin-bottom:3px}
+input{width:100%;min-height:48px;font-size:16px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--ink)}
+input:focus{border-color:#1238a8}
+.err{color:var(--cor);font-weight:700;min-height:1.5em;margin:0}
+.note{font-size:13px;color:var(--soft);margin:0}
+.go{border:0;border-radius:16px;min-height:58px;padding:10px 24px;background:var(--yel);color:#10183a;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 6px 0 #c99a00;transition:transform .1s}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #c99a00}
+.go.alt{background:#fff;box-shadow:0 6px 0 #b9c3e6}
+h2{margin:0 0 12px;font-size:26px;line-height:1.1}
+.lb{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lb li{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-radius:14px;background:var(--field)}
+.lb .rk{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--line)}
+.lb li:nth-child(1) .rk{background:#ffcc29;color:#10183a}.lb li:nth-child(2) .rk{background:#cfd8ea;color:#10183a}.lb li:nth-child(3) .rk{background:#f0a868;color:#10183a}
+.lb .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .cl{display:block;font-size:13px;color:var(--soft);font-weight:400}
+.lb .sc{font-weight:800;font-size:20px}
+.lb li.me{outline:3px solid var(--yel)}
+.empty{color:var(--soft)}
+/* quiz */
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.prog{flex:1;min-width:160px;height:14px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--yel);width:0;transition:width .3s}
+.stat{font-weight:800;font-size:20px}
+.stat small{display:block;font-size:13px;font-weight:600;opacity:.8;line-height:1}
+.timer{position:relative;width:64px;height:64px;flex:none}
+.timer svg{transform:rotate(-90deg)}
+.timer b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px}
+.qcard{background:var(--card);color:var(--ink);border-radius:26px;padding:clamp(18px,4vw,34px);box-shadow:0 10px 0 rgba(0,0,0,.18);min-height:180px}
+.chip{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:700;font-size:14px;color:#10183a;margin-bottom:10px}
+.qt{font-size:clamp(22px,3.6vw,32px);line-height:1.2;font-weight:800;margin:0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+@media(max-width:620px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{display:flex;align-items:center;gap:12px;text-align:start;border:0;border-radius:18px;padding:14px 16px;min-height:76px;font-size:18px;font-weight:700;color:#fff;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .1s,opacity .2s}
+.opt:active{transform:translateY(3px)}
+.opt .k{flex:none;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:20px}
+.o0{background:#e8434f}.o1{background:#2f6bf2}.o2{background:#e3a100}.o3{background:#16a36a}
+.opt.dim{opacity:.35}.opt.right{outline:5px solid #fff;opacity:1}.opt.wrong{opacity:.6;text-decoration:line-through}
+.fb{min-height:44px;margin-top:14px;font-size:22px;font-weight:800;text-align:center}
+.streak{color:var(--yel)}
+/* result */
+.res{text-align:center}
+.big{font-size:clamp(56px,12vw,96px);line-height:1;font-weight:800;color:var(--yel);margin:4px 0}
+.stars{font-size:40px;letter-spacing:4px;color:var(--yel)}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.kpis div{background:var(--field);border-radius:14px;padding:10px}
+.kpis b{display:block;font-size:26px}
+/* admin */
+details.admin{margin-top:24px}
+details.admin summary{cursor:pointer;font-weight:800;font-size:20px;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.tools button{border:2px solid var(--line);background:var(--field);color:var(--ink);border-radius:12px;min-height:44px;padding:6px 14px;font-weight:700;cursor:pointer}
+.warn{background:#fff3c4;color:#5a4300;border-radius:12px;padding:8px 12px;font-size:14px;margin:0 0 12px;display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+.pop{animation:pop .35s ease-out}
+</style>
+</head>
+<body>
+<header>
+<svg class="badge" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#ffcc29"/><circle cx="32" cy="32" r="23" fill="#1238a8"/><path d="M32 13l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffcc29"/><rect x="29" y="40" width="6" height="12" rx="3" fill="#fff"/></svg>
+<h1 id="brand">Skills <span>Quest</span></h1>
+<div class="sp"></div>
+<button class="pill" id="langBtn" type="button">عربي</button>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="screen on" id="sHome">
+<div class="grid">
+<div class="card">
+<p class="hero" data-t="heroT">Ready to show your skills?</p>
+<p class="lead" data-t="heroL">15 quick questions, picked at random from 300. Answer fast for bonus points and climb the leaderboard!</p>
+<ul class="cats"><li class="c-p" data-t="catp">Presentation & body language</li><li class="c-l" data-t="catl">Leadership</li><li class="c-v" data-t="catv">Volunteering & scouting</li><li class="c-g" data-t="catg">General knowledge</li></ul>
+<p class="warn" id="noDb"></p>
+<form id="reg" novalidate>
+<div class="full"><label for="fName" data-t="fName">Full name</label><input id="fName" autocomplete="name" required></div>
+<div class="full"><label for="fPhone" data-t="fPhone">Phone number</label><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" required></div>
+<div><label for="fGrade" data-t="fGrade">Grade</label><input id="fGrade" required data-ph="phGrade"></div>
+<div><label for="fSection" data-t="fSection">Section</label><input id="fSection" required data-ph="phSection"></div>
+<div class="full"><label for="fProgram" data-t="fProgram">Program</label><input id="fProgram" required data-ph="phProgram"></div>
+<p class="err full" id="regErr" role="alert"></p>
+<div class="full"><button class="go" type="submit" data-t="start">Start the game</button></div>
+<p class="note full" data-t="privacy">Your name, phone number and class are saved so the organizers can contact you later. Only your name, class and score appear on the leaderboard.</p>
+</form>
+</div>
+<div class="card">
+<h2 data-t="lbT">Leaderboard</h2>
+<ol class="lb" id="lbHome"></ol>
+</div>
+</div>
+<details class="admin card" id="admin" hidden>
+<summary><span data-t="adminT">Player contacts (organizers only)</span>&nbsp;<span id="adminN"></span></summary>
+<div class="tools"><button type="button" id="copyCsv" data-t="copy">Copy as CSV</button><button type="button" id="dlCsv" data-t="dl" hidden>Download CSV</button><span id="toolMsg" class="note" role="status"></span></div>
+<div class="scroll"><table><thead><tr><th data-t="fName">Full name</th><th data-t="fPhone">Phone number</th><th data-t="fGrade">Grade</th><th data-t="fSection">Section</th><th data-t="fProgram">Program</th><th data-t="score">Score</th><th data-t="date">Date</th></tr></thead><tbody id="adminRows"></tbody></table></div>
+</details>
+</section>
+
+<!-- QUIZ -->
+<section class="screen" id="sQuiz">
+<div class="bar">
+<div class="stat"><small data-t="qLbl">Question</small><span id="qNum">1/15</span></div>
+<div class="prog"><i id="progBar"></i></div>
+<div class="stat"><small data-t="score">Score</small><span id="qScore">0</span></div>
+<div class="timer"><svg width="64" height="64"><circle cx="32" cy="32" r="27" stroke="rgba(255,255,255,.2)" stroke-width="7" fill="none"/><circle id="tRing" cx="32" cy="32" r="27" stroke="#ffcc29" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="0"/></svg><b id="tNum">20</b></div>
+</div>
+<div class="qcard">
+<span class="chip" id="qCat"></span>
+<p class="qt" id="qText"></p>
+</div>
+<div class="opts" id="opts"></div>
+<div class="fb" id="fb" role="status"></div>
+</section>
+
+<!-- RESULT -->
+<section class="screen" id="sRes">
+<div class="grid">
+<div class="card res">
+<h2 id="resHi"></h2>
+<div class="stars" id="stars"></div>
+<div class="big pop" id="resScore">0</div>
+<p class="lead" style="margin:0 auto" data-t="pts">points</p>
+<div class="kpis"><div><b id="kCor">0</b><span data-t="kCor">correct</span></div><div><b id="kRank">–</b><span data-t="kRank">rank</span></div><div><b id="kStreak">0</b><span data-t="kStreak">best streak</span></div></div>
+<p class="note" id="saveMsg" role="status"></p>
+<div class="row"><button class="go" type="button" id="nextP" data-t="nextP">Next player</button></div>
+</div>
+<div class="card">
+<h2 data-t="lbT">Leaderboard</h2>
+<ol class="lb" id="lbRes"></ol>
+</div>
+</div>
+</section>
+</main>
+
+<script>
+{
+const T={
+en:{heroT:"Ready to show your skills?",heroL:"15 quick questions, picked at random from 300. Answer fast for bonus points and climb the leaderboard!",
+catp:"Presentation & body language",catl:"Leadership",catv:"Volunteering & scouting",catg:"General knowledge",
+fName:"Full name",fPhone:"Phone number",fGrade:"Grade",fSection:"Section",fProgram:"Program",
+phGrade:"e.g. Grade 10",phSection:"e.g. B",phProgram:"e.g. American – Regular",
+start:"Start the game",privacy:"Your name, phone number and class are saved so the organizers can contact you later. Only your name, class and score appear on the leaderboard.",
+lbT:"Leaderboard",lbEmpty:"No scores yet. Be the first!",lbLoad:"Loading scores…",lbSlow:"Scores can't be reached right now.",
+qLbl:"Question",score:"Score",date:"Date",pts:"points",kCor:"correct",kRank:"rank",kStreak:"best streak",nextP:"Next player",
+adminT:"Player contacts (organizers only)",copy:"Copy as CSV",dl:"Download CSV",copied:"Copied!",copyFail:"Copy failed",
+errReq:"Please fill in every field.",errPhone:"Please enter a valid phone number.",
+right:["Correct!","Nailed it!","Awesome!","Spot on!"],wrong:"Not quite! The answer is highlighted.",late:"Time's up!",streak:"in a row!",
+hi:n=>`Well done, ${n}!`,saved:"Your score is on the leaderboard.",saving:"Saving your score…",
+saveFail:"Your score couldn't be saved. Ask an organizer.",noDb:"Scores and contacts can't be saved in this view. Open the game signed in to Claude to save results.",
+cat:{p:"Presentation",l:"Leadership",v:"Volunteering & scouting",g:"General knowledge"},of:"/",lang:"عربي"},
+ar:{heroT:"جاهز لتُظهر مهاراتك؟",heroL:"15 سؤالاً سريعاً تُختار عشوائياً من 300. أجب بسرعة لتحصل على نقاط إضافية وتتصدر لوحة المتصدرين!",
+catp:"العرض ولغة الجسد",catl:"القيادة",catv:"التطوع والكشافة",catg:"ثقافة عامة",
+fName:"الاسم الكامل",fPhone:"رقم الهاتف",fGrade:"الصف",fSection:"الشعبة",fProgram:"البرنامج",
+phGrade:"مثلاً الصف العاشر",phSection:"مثلاً B",phProgram:"مثلاً أميركي – عادي",
+start:"ابدأ اللعبة",privacy:"يُحفظ اسمك ورقم هاتفك وصفك ليتمكن المنظمون من التواصل معك لاحقاً. يظهر فقط اسمك وصفك ونتيجتك على لوحة المتصدرين.",
+lbT:"لوحة المتصدرين",lbEmpty:"لا نتائج بعد. كن الأول!",lbLoad:"جارٍ تحميل النتائج…",lbSlow:"تعذر الوصول إلى النتائج حالياً.",
+qLbl:"السؤال",score:"النقاط",date:"التاريخ",pts:"نقطة",kCor:"إجابات صحيحة",kRank:"الترتيب",kStreak:"أفضل سلسلة",nextP:"اللاعب التالي",
+adminT:"بيانات اللاعبين (للمنظمين فقط)",copy:"نسخ كملف CSV",dl:"تنزيل CSV",copied:"تم النسخ!",copyFail:"تعذر النسخ",
+errReq:"يرجى تعبئة جميع الحقول.",errPhone:"يرجى إدخال رقم هاتف صحيح.",
+right:["صحيح!","أحسنت!","رائع!","ممتاز!"],wrong:"ليس تماماً! الإجابة الصحيحة مظللة.",late:"انتهى الوقت!",streak:"على التوالي!",
+hi:n=>`أحسنت يا ${n}!`,saved:"نتيجتك على لوحة المتصدرين.",saving:"جارٍ حفظ نتيجتك…",
+saveFail:"تعذر حفظ نتيجتك. اطلب المساعدة من أحد المنظمين.",noDb:"لا يمكن حفظ النتائج والبيانات في هذا العرض. افتح اللعبة بعد تسجيل الدخول إلى Claude لحفظ النتائج.",
+cat:{p:"العرض",l:"القيادة",v:"التطوع والكشافة",g:"ثقافة عامة"},of:"/",lang:"English"}};
+const KEYS=["A","B","C","D"],KEYS_AR=["أ","ب","ج","د"],N=15,TIME=20;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let BANK=[],db=null,uid=null,dl=null,board=[],contacts=[],timerId=0,locked=false,lastId=null;
+let S={lang:"en",screen:"sHome",player:null,deck:[],i:0,score:0,correct:0,streak:0,best:0};
+
+const t=k=>T[S.lang][k];
+function applyLang(){
+  const L=T[S.lang],ar=S.lang==="ar";
+  document.documentElement.lang=S.lang;document.documentElement.dir=ar?"rtl":"ltr";
+  document.querySelectorAll("[data-t]").forEach(e=>{const v=L[e.dataset.t];if(typeof v==="string")e.textContent=v});
+  document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=L[e.dataset.ph]);
+  $("brand").innerHTML=ar?'مهارات <span>كويست</span>':'Skills <span>Quest</span>';
+  $("langBtn").textContent=L.lang;
+  $("noDb").textContent=L.noDb;
+  renderBoard();
+  if(S.screen==="sQuiz")renderQ(true);
+  if(S.screen==="sRes")renderRes();
+}
+function show(id){S.screen=id;document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));scrollTo(0,0)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function buildDeck(){
+  // balanced pick: roughly 4 from each category, then shuffle
+  const by={p:[],l:[],v:[],g:[]};BANK.forEach((q,i)=>by[q[0]].push(i));
+  const quota={p:4,l:4,v:4,g:3},picked=[];
+  for(const c in quota)picked.push(...shuffle(by[c]).slice(0,quota[c]));
+  return shuffle(picked).map(qi=>({qi,order:shuffle([0,1,2,3]),pick:null}));
+}
+
+/* ---------- registration ---------- */
+$("reg").addEventListener("submit",e=>{
+  e.preventDefault();
+  const v=id=>$(id).value.trim();
+  const p={name:v("fName"),phone:v("fPhone"),grade:v("fGrade"),section:v("fSection"),program:v("fProgram")};
+  if(Object.values(p).some(x=>!x)){$("regErr").textContent=t("errReq");return}
+  if(!/^\+?[\d\s\-()]{7,20}$/.test(p.phone)||p.phone.replace(/\D/g,"").length<7){$("regErr").textContent=t("errPhone");return}
+  if(!BANK.length)return;
+  $("regErr").textContent="";
+  S.player=p;S.deck=buildDeck();S.i=0;S.score=0;S.correct=0;S.streak=0;S.best=0;lastId=null;
+  show("sQuiz");renderQ();
+});
+
+/* ---------- quiz ---------- */
+function renderQ(langOnly){
+  const d=S.deck[S.i];if(!d)return;
+  const q=BANK[d.qi],ar=S.lang==="ar",text=ar?q[3]:q[1],opts=ar?q[4]:q[2];
+  $("qNum").textContent=(S.i+1)+"/"+N;
+  $("progBar").style.width=(S.i/N*100)+"%";
+  $("qScore").textContent=S.score;
+  const chip=$("qCat");chip.textContent=t("cat")[q[0]];chip.className="chip c-"+q[0];
+  $("qText").textContent=text;
+  const keys=ar?KEYS_AR:KEYS;
+  $("opts").innerHTML=d.order.map((oi,pos)=>`<button type="button" class="opt o${pos}" data-oi="${oi}"><span class="k">${keys[pos]}</span><span>${esc(opts[oi])}</span></button>`).join("");
+  if(d.pick!==null){markAnswer(d)}
+  else if(!langOnly){$("fb").textContent="";startTimer()}
+}
+function startTimer(){
+  clearInterval(timerId);locked=false;
+  const end=Date.now()+TIME*1000;S.qEnd=end;
+  const tick=()=>{const left=Math.max(0,(end-Date.now())/1000);
+    $("tNum").textContent=Math.ceil(left);
+    $("tRing").style.strokeDashoffset=169.6*(1-left/TIME);
+    $("tRing").style.stroke=left<6?"#ff5b4f":"#ffcc29";
+    if(left<=0){clearInterval(timerId);answer(-1)}};
+  tick();timerId=setInterval(tick,200);
+}
+$("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(b)answer(+b.dataset.oi)});
+addEventListener("keydown",e=>{if(S.screen!=="sQuiz")return;const k="abcd".indexOf(e.key.toLowerCase());const n="1234".indexOf(e.key);const pos=k>=0?k:n;
+  if(pos>=0){const b=$("opts").children[pos];if(b)answer(+b.dataset.oi)}});
+function answer(oi){
+  if(locked)return;const d=S.deck[S.i];if(!d||d.pick!==null)return;
+  locked=true;clearInterval(timerId);
+  const left=Math.max(0,(S.qEnd-Date.now())/1000);
+  d.pick=oi;const ok=oi===0;
+  let msg;
+  if(ok){S.correct++;S.streak++;S.best=Math.max(S.best,S.streak);
+    const pts=100+Math.round(left/TIME*50)+(S.streak>=3?25:0);S.score+=pts;
+    const r=t("right");msg=r[Math.floor(Math.random()*r.length)]+" +"+pts;
+    if(S.streak>=3)msg+=` <span class="streak">🔥 ${S.streak} ${t("streak")}</span>`;
+  }else{S.streak=0;msg=oi===-1?t("late"):t("wrong")}
+  markAnswer(d);
+  $("fb").innerHTML=msg;$("qScore").textContent=S.score;
+  setTimeout(next,ok?1300:2200);
+}
+function markAnswer(d){
+  [...$("opts").children].forEach(b=>{const oi=+b.dataset.oi;b.disabled=true;
+    if(oi===0)b.classList.add("right");else if(oi===d.pick)b.classList.add("wrong");else b.classList.add("dim")});
+}
+function next(){
+  S.i++;
+  if(S.i>=N){finish();return}
+  renderQ();
+}
+
+/* ---------- results & saving ---------- */
+async function finish(){
+  clearInterval(timerId);$("progBar").style.width="100%";
+  show("sRes");renderRes();
+  if(!db){$("saveMsg").textContent=t("noDb");return}
+  $("saveMsg").textContent=t("saving");
+  const p=S.player,at=Date.now(),id="r"+at.toString(36)+Math.random().toString(36).slice(2,7);
+  lastId=id;
+  try{
+    await db.collection("scores").doc(id).set({name:p.name,grade:p.grade,section:p.section,program:p.program,score:S.score,correct:S.correct,at});
+    if(!uid)throw new Error("no user id");
+    const mine=db.doc("contacts/"+uid);
+    await mine.collection("e").doc(id).set({name:p.name,phone:p.phone,grade:p.grade,section:p.section,program:p.program,score:S.score,correct:S.correct,lang:S.lang,at});
+    await mine.set({last:at});
+    $("saveMsg").textContent=t("saved");
+  }catch(err){$("saveMsg").textContent=t("saveFail");console.warn(err)}
+  renderRes();
+}
+function renderRes(){
+  const p=S.player||{name:""};
+  $("resHi").textContent=t("hi")(p.name.split(" ")[0]);
+  $("resScore").textContent=S.score;
+  $("kCor").textContent=S.correct+"/"+N;
+  $("kStreak").textContent=S.best;
+  const n=Math.round(S.correct/N*5);$("stars").textContent="★".repeat(n)+"☆".repeat(5-n);
+  const idx=board.findIndex(r=>r.id===lastId);
+  $("kRank").textContent=idx>=0?"#"+(idx+1):(lastId?"–":"–");
+  renderBoard();
+}
+$("nextP").addEventListener("click",()=>{
+  ["fName","fPhone","fGrade","fSection","fProgram"].forEach(id=>$(id).value="");
+  S.player=null;S.deck=[];lastId=null;show("sHome");$("fName").focus();
+});
+
+/* ---------- leaderboard ---------- */
+let lbState="load";
+function renderBoard(){
+  const rows=board.slice(0,15);
+  const html=rows.length?rows.map((r,i)=>`<li class="${r.id===lastId?"me":""}"><span class="rk">${i+1}</span><span class="nm">${esc(r.name)}<span class="cl">${esc(r.grade)} · ${esc(r.section)} · ${esc(r.program)}</span></span><span class="sc">${esc(r.score)}</span></li>`).join("")
+    :`<li class="empty" style="display:block">${esc(lbState==="load"?t("lbLoad"):lbState==="slow"?t("lbSlow"):t("lbEmpty"))}</li>`;
+  $("lbHome").innerHTML=html;$("lbRes").innerHTML=html;
+  const idx=board.findIndex(r=>r.id===lastId);
+  if(S.screen==="sRes"&&idx>=15){$("lbRes").insertAdjacentHTML("beforeend",`<li class="me"><span class="rk">${idx+1}</span><span class="nm">${esc(board[idx].name)}</span><span class="sc">${esc(board[idx].score)}</span></li>`)}
+  if(S.screen==="sRes")$("kRank").textContent=idx>=0?"#"+(idx+1):"–";
+}
+
+/* ---------- admin ---------- */
+const fmtDate=ms=>{const d=new Date(ms);return isNaN(d)?"":d.toLocaleDateString()+" "+d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})};
+function renderAdmin(){
+  $("adminN").textContent="("+contacts.length+")";
+  $("adminRows").innerHTML=contacts.map(c=>`<tr><td>${esc(c.name)}</td><td dir="ltr">${esc(c.phone)}</td><td>${esc(c.grade)}</td><td>${esc(c.section)}</td><td>${esc(c.program)}</td><td>${esc(c.score)}</td><td>${esc(fmtDate(c.at))}</td></tr>`).join("");
+}
+function csv(){
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const head=["Name","Phone","Grade","Section","Program","Score","Correct","Language","Date"];
+  return [head.map(q).join(","),...contacts.map(c=>[c.name,c.phone,c.grade,c.section,c.program,c.score,c.correct,c.lang,fmtDate(c.at)].map(q).join(","))].join("\n");
+}
+$("copyCsv").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(csv());$("toolMsg").textContent=t("copied")}catch{$("toolMsg").textContent=t("copyFail")}});
+$("dlCsv").addEventListener("click",async()=>{try{await dl.save({filename:"skills-quest-players.csv",data:"\ufeff"+csv()})}catch(e){console.warn(e)}});
+
+$("langBtn").addEventListener("click",()=>{S.lang=S.lang==="en"?"ar":"en";try{localStorage.setItem("sq-lang",S.lang)}catch{}applyLang()});
+
+/* ---------- boot ---------- */
+async function connect(){
+  db=await window.claude.use("db").catch(()=>null);
+  if(!db){$("noDb").style.display="block";lbState="slow";renderBoard();return}
+  const slow=setTimeout(()=>{if(lbState==="load"){lbState="slow";renderBoard()}},10000);
+  db.collection("scores").orderBy("score","desc").limit(200).onSnapshot(snap=>{
+    board=snap.docs.map(d=>({id:d.id,...d.data()}));
+    if(!snap.metadata.fromCache||board.length){clearTimeout(slow);lbState="ok"}
+    renderBoard();
+  },err=>{clearTimeout(slow);lbState="slow";renderBoard();console.warn(err)});
+  try{
+    const u=await window.claude.use("user");
+    uid=u?await u.id():null;
+    const admin=u&&await u.canEdit();
+    if(admin){
+      $("admin").hidden=false;
+      const per={},seen={};
+      const merge=()=>{contacts=Object.values(per).flat().sort((a,b)=>(b.at||0)-(a.at||0));renderAdmin()};
+      db.collection("contacts").onSnapshot(s=>{
+        s.docs.forEach(d=>{const last=d.data().last;if(seen[d.id]===last)return;seen[d.id]=last;
+          db.doc("contacts/"+d.id).collection("e").limit(1000).get().then(q=>{per[d.id]=q.docs.map(x=>x.data());merge()}).catch(e=>console.warn(e))});
+      },e=>console.warn(e));
+      dl=await claude.use("downloads").catch(()=>null);if(dl)$("dlCsv").hidden=false;
+    }
+  }catch(e){console.warn(e)}
+}
+function start(saved){
+  try{const l=localStorage.getItem("sq-lang");if(l==="ar"||l==="en")S.lang=l}catch{}
+  if(saved&&saved.screen){Object.assign(S,saved);if(S.screen==="sQuiz"&&!S.deck.length)S.screen="sHome"}
+  applyLang();show(S.screen);
+  if(S.screen==="sQuiz")renderQ();
+  if(S.screen==="sRes")renderRes();
+  window.claude?.hot?.snapshot?.(()=>S);
+}
+fetch("questions.json").then(r=>r.json()).then(b=>{BANK=b;
+  window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}).catch(e=>{$("regErr").textContent="Could not load questions.";console.error(e)});
+applyLang();
+if(window.claude?.use)connect();else addEventListener("load",()=>{if(window.claude?.use)connect();else{$("noDb").style.display="block";lbState="slow";renderBoard()}});
+}
+</script>
+</body>
+</html>
