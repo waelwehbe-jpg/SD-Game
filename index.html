@@ -18,9 +18,7 @@ body{margin:0;min-height:100vh;background:var(--bg);color:#fff;font:17px/1.5 "Ba
 background-image:radial-gradient(circle at 15% 10%,rgba(255,204,41,.18) 0 120px,transparent 121px),radial-gradient(circle at 92% 85%,rgba(255,91,79,.18) 0 160px,transparent 161px)}
 button,input{font:inherit}
 header{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto;padding:14px 18px}
-header h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.05;font-weight:800;letter-spacing:-.5px}
-header h1 span{color:var(--yel)}
-.badge{width:52px;height:52px;flex:none}
+.logo{height:clamp(64px,10vw,96px);width:auto;flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
 .sp{flex:1}
 .pill{border:0;border-radius:999px;padding:8px 16px;min-height:44px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;cursor:pointer}
 .pill:hover{background:rgba(255,255,255,.24)}
@@ -107,8 +105,7 @@ th,td{padding:8px;border-bottom:1px solid var(--line);text-align:start;white-spa
 </head>
 <body>
 <header>
-<svg class="badge" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#ffcc29"/><circle cx="32" cy="32" r="23" fill="#1238a8"/><path d="M32 13l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffcc29"/><rect x="29" y="40" width="6" height="12" rx="3" fill="#fff"/></svg>
-<h1 id="brand">Skills <span>Quest</span></h1>
+<img class="logo" src="logo.png" alt="Scouts logo" width="219" height="320">
 <div class="sp"></div>
 <button class="pill" id="langBtn" type="button">عربي</button>
 </header>
@@ -238,7 +235,6 @@ function applyLang(){
   document.documentElement.lang=S.lang;document.documentElement.dir=ar?"rtl":"ltr";
   document.querySelectorAll("[data-t]").forEach(e=>{const v=L[e.dataset.t];if(typeof v==="string")e.textContent=v});
   document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=L[e.dataset.ph]);
-  $("brand").innerHTML=ar?'مهارات <span>كويست</span>':'Skills <span>Quest</span>';
   $("langBtn").textContent=L.lang;
   $("noDb").textContent=L.noDb;
   renderBoard();
