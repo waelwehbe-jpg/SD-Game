@@ -18,6 +18,7 @@ body{margin:0;min-height:100vh;background:var(--bg);color:#fff;font:17px/1.5 "Ba
 background-image:radial-gradient(circle at 15% 10%,rgba(255,204,41,.18) 0 120px,transparent 121px),radial-gradient(circle at 92% 85%,rgba(255,91,79,.18) 0 160px,transparent 161px)}
 button,input{font:inherit}
 header{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto;padding:14px 18px}
+.org{margin:0;font-size:clamp(20px,3.6vw,32px);line-height:1.1;font-weight:800;color:#fff}
 .logo{height:clamp(64px,10vw,96px);width:auto;flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
 .sp{flex:1}
 .pill{border:0;border-radius:999px;padding:8px 16px;min-height:44px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;cursor:pointer}
@@ -105,7 +106,8 @@ th,td{padding:8px;border-bottom:1px solid var(--line);text-align:start;white-spa
 </head>
 <body>
 <header>
-<img class="logo" src="logo.png" alt="Scouts logo" width="219" height="320">
+<img class="logo" src="logo.png" alt="" width="219" height="320">
+<p class="org" data-t="org">Lebanese Scouts Association</p>
 <div class="sp"></div>
 <button class="pill" id="langBtn" type="button">عربي</button>
 </header>
@@ -192,7 +194,7 @@ phGrade:"e.g. Grade 10",phSection:"e.g. B",phProgram:"e.g. American – Regular"
 start:"Start the game",privacy:"Your name, phone number and class are saved so the organizers can contact you later. Only your name, class and score appear on the leaderboard.",
 lbT:"Leaderboard",lbEmpty:"No scores yet. Be the first!",lbLoad:"Loading scores…",lbSlow:"Scores can't be reached right now.",
 qLbl:"Question",score:"Score",date:"Date",pts:"points",kCor:"correct",kRank:"rank",kStreak:"best streak",nextP:"Next player",
-adminT:"Player contacts (organizers only)",endBtn:"End game",endQ:"End the game now? Your score so far will be saved.",endYes:"Yes, end",endNo:"Keep playing",endSaved:n=>`Game ended. ${n} points saved.`,copy:"Copy as CSV",dl:"Download CSV",copied:"Copied!",copyFail:"Copy failed",
+org:"Lebanese Scouts Association",adminT:"Player contacts (organizers only)",endBtn:"End game",endQ:"End the game now? Your score so far will be saved.",endYes:"Yes, end",endNo:"Keep playing",endSaved:n=>`Game ended. ${n} points saved.`,copy:"Copy as CSV",dl:"Download CSV",copied:"Copied!",copyFail:"Copy failed",
 errReq:"Please fill in every field.",errPhone:"Please enter a valid phone number.",
 right:["Correct!","Nailed it!","Awesome!","Spot on!"],wrong:"Not quite! The answer is highlighted.",late:"Time's up!",streak:"in a row!",
 hi:n=>`Well done, ${n}!`,saved:"Your score is on the leaderboard.",saving:"Saving your score…",
@@ -205,7 +207,7 @@ phGrade:"مثلاً الصف العاشر",phSection:"مثلاً B",phProgram:"�
 start:"ابدأ اللعبة",privacy:"يُحفظ اسمك ورقم هاتفك وصفك ليتمكن المنظمون من التواصل معك لاحقاً. يظهر فقط اسمك وصفك ونتيجتك على لوحة المتصدرين.",
 lbT:"لوحة المتصدرين",lbEmpty:"لا نتائج بعد. كن الأول!",lbLoad:"جارٍ تحميل النتائج…",lbSlow:"تعذر الوصول إلى النتائج حالياً.",
 qLbl:"السؤال",score:"النقاط",date:"التاريخ",pts:"نقطة",kCor:"إجابات صحيحة",kRank:"الترتيب",kStreak:"أفضل سلسلة",nextP:"اللاعب التالي",
-adminT:"بيانات اللاعبين (للمنظمين فقط)",endBtn:"إنهاء اللعبة",endQ:"إنهاء اللعبة الآن؟ ستُحفظ نتيجتك حتى الآن.",endYes:"نعم، أنهِ",endNo:"أكمل اللعب",endSaved:n=>`انتهت اللعبة. تم حفظ ${n} نقطة.`,copy:"نسخ كملف CSV",dl:"تنزيل CSV",copied:"تم النسخ!",copyFail:"تعذر النسخ",
+org:"جمعية الكشاف اللبناني",adminT:"بيانات اللاعبين (للمنظمين فقط)",endBtn:"إنهاء اللعبة",endQ:"إنهاء اللعبة الآن؟ ستُحفظ نتيجتك حتى الآن.",endYes:"نعم، أنهِ",endNo:"أكمل اللعب",endSaved:n=>`انتهت اللعبة. تم حفظ ${n} نقطة.`,copy:"نسخ كملف CSV",dl:"تنزيل CSV",copied:"تم النسخ!",copyFail:"تعذر النسخ",
 errReq:"يرجى تعبئة جميع الحقول.",errPhone:"يرجى إدخال رقم هاتف صحيح.",
 right:["صحيح!","أحسنت!","رائع!","ممتاز!"],wrong:"ليس تماماً! الإجابة الصحيحة مظللة.",late:"انتهى الوقت!",streak:"على التوالي!",
 hi:n=>`أحسنت يا ${n}!`,saved:"نتيجتك على لوحة المتصدرين.",saving:"جارٍ حفظ نتيجتك…",
