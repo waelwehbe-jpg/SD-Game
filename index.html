@@ -242,7 +242,7 @@ lang:"English"}};
 const N=15,TIME=20;
 // The players table is shared with Skills Quest. Its other columns are required, so this game fills them
 // with fixed values, and PROG keeps this game's leaderboard apart from the old one.
-const PROG="unit-leader-tf";
+const PROG="unit-leader-tf-2"; // change this value to start a fresh leaderboard
 const signUp=r=>({id:r.pid,name:r.player.name,phone:"0000000",grade:"-",section:"-",program:PROG,lang:r.lang});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
