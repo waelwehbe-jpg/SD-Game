@@ -1,3 +1,12 @@
+# Unit Leader: True or False
+
+The site now runs a true or false game about the scout unit leader, in Arabic and English. Players enter only their name.
+
+- 68 statements in `statements.json`. Each item is `[category, 1 = true / 0 = false, slide number (0 = none), statement_en, statement_ar, explanation_en, explanation_ar]`.
+- It uses the same Supabase `players` table as Skills Quest. Its rows have `program = 'unit-leader-tf'`, with placeholders for phone, grade and section, and the leaderboard shows only those rows.
+
+The notes below describe the earlier game, Skills Quest. Its page is in the git history and its questions are still in `questions.json`.
+
 # Skills Quest
 
 A quiz game in English and Arabic for students. It covers presentation skills and body language, leadership, volunteering and scouting, plus general knowledge.

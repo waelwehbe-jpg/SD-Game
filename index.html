@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Skills Quest</title>
-<meta name="claude:search" content="A bilingual English and Arabic multiple-choice quiz game for students about presentation skills, body language, leadership, volunteering and scouting, plus fun general knowledge. Each player registers, gets 15 random questions from a bank of 300 with a timer and points, and lands on a live leaderboard. Bright blue and yellow game-show look, like a trivia game or Kahoot-style quiz.">
+<title>قائد وحدة كشفية: صح أم خطأ</title>
+<meta name="description" content="لعبة صح أم خطأ عن قائد الوحدة الكشفية، من جمعية الكشاف اللبناني.">
 <meta name="color-scheme" content="light only">
 <meta name="theme-color" content="#1238a8">
-<link rel="preload" href="fonts/baloo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="questions.json" as="fetch" crossorigin>
+<link rel="preload" href="fonts/baloo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="statements.json" as="fetch" crossorigin>
 <link rel="preconnect" href="https://bfbihaazxldlevlmgycq.supabase.co" crossorigin>
 <style>
 /* Baloo Bhaijaan 2 (SIL Open Font License), served from this site. One variable file per script covers weights 400-800. */
@@ -32,6 +32,7 @@ header{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto;p
 .pill:hover{background:rgba(255,255,255,.24)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 main{max-width:1180px;margin:0 auto;padding:6px 18px 40px}
+#sQuiz{max-width:860px;margin:0 auto}
 .screen{display:none}.screen.on{display:block}
 .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:22px;align-items:start}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -40,7 +41,7 @@ main{max-width:1180px;margin:0 auto;padding:6px 18px 40px}
 .lead{color:var(--soft);margin:0 0 16px;max-width:60ch}
 .cats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
 .cats li{padding:4px 12px;border-radius:999px;font-weight:700;font-size:14px;color:#10183a}
-.c-p{background:#ffcc29}.c-l{background:#7fd3ff}.c-v{background:#8ef0b7}.c-g{background:#ffb3ab}
+.c-c{background:#ffcc29}.c-d{background:#7fd3ff}.c-a{background:#8ef0b7}.c-n{background:#ffb3ab}
 form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .full{grid-column:1/-1}
 label{display:block;font-weight:700;font-size:15px;margin-bottom:3px}
@@ -73,13 +74,13 @@ h2{margin:0 0 12px;font-size:26px;line-height:1.1}
 .qcard{background:var(--card);color:var(--ink);border-radius:26px;padding:clamp(18px,4vw,34px);box-shadow:0 10px 0 rgba(0,0,0,.18);min-height:180px}
 .chip{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:700;font-size:14px;color:#10183a;margin-bottom:10px}
 .qt{font-size:clamp(22px,3.6vw,32px);line-height:1.2;font-weight:800;margin:0}
-.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
-@media(max-width:620px){.opts{grid-template-columns:minmax(0,1fr)}}
-.opt{display:flex;align-items:center;gap:12px;text-align:start;border:0;border-radius:18px;padding:14px 16px;min-height:76px;font-size:18px;font-weight:700;color:#fff;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .1s,opacity .2s}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
+.opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:22px;padding:14px;min-height:130px;font-size:clamp(24px,5vw,32px);line-height:1.2;font-weight:800;color:#fff;cursor:pointer;box-shadow:0 7px 0 rgba(0,0,0,.28);transition:transform .1s,opacity .2s}
+.opt svg{width:46px;height:46px}
 .opt:active{transform:translateY(3px)}
-.opt .k{flex:none;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:20px}
-.o0{background:#e8434f}.o1{background:#2f6bf2}.o2{background:#e3a100}.o3{background:#16a36a}
-.opt.dim{opacity:.35}.opt.right{outline:5px solid #fff;opacity:1}.opt.wrong{opacity:.6;text-decoration:line-through}
+.opt.t{background:#12805a}.opt.f{background:#d5323c}
+.opt:disabled{cursor:default}
+.opt.dim{opacity:.35}.opt.right{outline:5px solid #fff}
 .endbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:10px}
 .endbar .pill{background:rgba(255,255,255,.12)}
 #endAsk{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;font-weight:700}
@@ -87,8 +88,12 @@ h2{margin:0 0 12px;font-size:26px;line-height:1.1}
 #endYes{background:var(--cor)}
 .toast{background:#e9fbf2;color:#0b5a36;border-radius:12px;padding:8px 12px;font-weight:700;margin:0 0 12px}
 .toast:empty{display:none}
-.fb{min-height:44px;margin-top:14px;font-size:22px;font-weight:800;text-align:center}
-.streak{color:var(--yel)}
+.fb{margin-top:22px;background:var(--card);color:var(--ink);border-radius:22px;padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.fb div{flex:1 1 260px}
+.fb p{margin:0}
+.fb .h{font-size:22px;font-weight:800;line-height:1.3}
+.fb[hidden]{display:none}
+.endbar{margin-top:20px}
 /* result */
 .res{text-align:center}
 .big{font-size:clamp(56px,12vw,96px);line-height:1;font-weight:800;color:var(--yel);margin:4px 0}
@@ -97,14 +102,6 @@ h2{margin:0 0 12px;font-size:26px;line-height:1.1}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
 .kpis div{background:var(--field);border-radius:14px;padding:10px}
 .kpis b{display:block;font-size:26px}
-/* admin */
-details.admin{margin-top:24px}
-details.admin summary{cursor:pointer;font-weight:800;font-size:20px;min-height:44px;display:flex;align-items:center}
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{padding:8px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
-.tools button{border:2px solid var(--line);background:var(--field);color:var(--ink);border-radius:12px;min-height:44px;padding:6px 14px;font-weight:700;cursor:pointer}
 .warn{background:#fff3c4;color:#5a4300;border-radius:12px;padding:8px 12px;font-size:14px;margin:0 0 12px;display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* end-of-game celebration */
@@ -144,15 +141,11 @@ th,td{padding:8px;border-bottom:1px solid var(--line);text-align:start;white-spa
 <div class="card">
 <p class="hero" data-t="heroT">Ready to show your skills?</p>
 <p class="lead" data-t="heroL">15 quick questions, picked at random from 300. Answer fast for bonus points and climb the leaderboard!</p>
-<ul class="cats"><li class="c-p" data-t="catp">Presentation & body language</li><li class="c-l" data-t="catl">Leadership</li><li class="c-v" data-t="catv">Volunteering & scouting</li><li class="c-g" data-t="catg">General knowledge</li></ul>
+<ul class="cats"><li class="c-c" data-t="catc"></li><li class="c-d" data-t="catd"></li><li class="c-a" data-t="cata"></li><li class="c-n" data-t="catn"></li></ul>
 <p class="warn" id="noDb"></p>
 <p class="toast" id="homeMsg" role="status"></p>
 <form id="reg" novalidate>
-<div class="full"><label for="fName" data-t="fName">Full name</label><input id="fName" autocomplete="name" required></div>
-<div class="full"><label for="fPhone" data-t="fPhone">Phone number</label><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" required></div>
-<div><label for="fGrade" data-t="fGrade">Grade</label><input id="fGrade" required data-ph="phGrade"></div>
-<div><label for="fSection" data-t="fSection">Section</label><input id="fSection" required data-ph="phSection"></div>
-<div class="full"><label for="fProgram" data-t="fProgram">Program</label><input id="fProgram" required data-ph="phProgram"></div>
+<div class="full"><label for="fName" data-t="fName">Full name</label><input id="fName" autocomplete="name" maxlength="60" required></div>
 <p class="err full" id="regErr" role="alert"></p>
 <div class="full"><button class="go" type="submit" data-t="start">Start the game</button></div>
 <p class="note full" data-t="privacy">Your name, phone number and class are saved so the organizers can contact you later. Only your name, class and score appear on the leaderboard.</p>
@@ -163,11 +156,6 @@ th,td{padding:8px;border-bottom:1px solid var(--line);text-align:start;white-spa
 <ol class="lb" id="lbHome"></ol>
 </div>
 </div>
-<details class="admin card" id="admin" hidden>
-<summary><span data-t="adminT">Player contacts (organizers only)</span>&nbsp;<span id="adminN"></span></summary>
-<div class="tools"><button type="button" id="copyCsv" data-t="copy">Copy as CSV</button><button type="button" id="dlCsv" data-t="dl" hidden>Download CSV</button><span id="toolMsg" class="note" role="status"></span></div>
-<div class="scroll"><table><thead><tr><th data-t="fName">Full name</th><th data-t="fPhone">Phone number</th><th data-t="fGrade">Grade</th><th data-t="fSection">Section</th><th data-t="fProgram">Program</th><th data-t="score">Score</th><th data-t="date">Date</th></tr></thead><tbody id="adminRows"></tbody></table></div>
-</details>
 </section>
 
 <!-- QUIZ -->
@@ -182,8 +170,11 @@ th,td{padding:8px;border-bottom:1px solid var(--line);text-align:start;white-spa
 <span class="chip" id="qCat"></span>
 <p class="qt" id="qText"></p>
 </div>
-<div class="opts" id="opts"></div>
-<div class="fb" id="fb" role="status"></div>
+<div class="opts">
+<button type="button" class="opt t" id="bT"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="tr"></span></button>
+<button type="button" class="opt f" id="bF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><span data-t="fa"></span></button>
+</div>
+<div class="fb" id="fb" hidden><div role="status"><p class="h" id="fbH"></p><p id="fbE"></p><p class="note" id="fbS"></p></div><button class="go" type="button" id="nextQ"></button></div>
 <div class="endbar"><button class="pill" type="button" id="endBtn" data-t="endBtn">End game</button>
 <span id="endAsk" hidden><span data-t="endQ">End the game now? Your score so far will be saved.</span><button class="pill" type="button" id="endYes" data-t="endYes">Yes, end</button><button class="pill" type="button" id="endNo" data-t="endNo">Keep playing</button></span></div>
 </section>
@@ -224,33 +215,35 @@ th,td{padding:8px;border-bottom:1px solid var(--line);text-align:start;white-spa
 <script>
 {
 const T={
-en:{heroT:"Ready to show your skills?",heroL:"15 quick questions, picked at random from 300. Answer fast for bonus points and climb the leaderboard!",
-catp:"Presentation & body language",catl:"Leadership",catv:"Volunteering & scouting",catg:"General knowledge",
-fName:"Full name",fPhone:"Phone number",fGrade:"Grade",fSection:"Section",fProgram:"Program",
-phGrade:"e.g. Grade 10",phSection:"e.g. B",phProgram:"e.g. American – Regular",
-start:"Start the game",privacy:"Your name, phone number and class are saved so the organizers can contact you later. Only your name, class and score appear on the leaderboard.",
+en:{heroT:"True or false?",heroL:"15 statements about the scout unit leader. Decide if each one is true or false, and answer fast for bonus points!",
+catc:"Conditions & appointment",catd:"Role & duties",cata:"Reports & evaluation",catn:"Needs & skills",
+fName:"Full name",
+start:"Start the game",privacy:"Your name and score appear on the leaderboard.",
 lbT:"Leaderboard",lbEmpty:"No scores yet. Be the first!",lbLoad:"Loading scores…",lbSlow:"Scores can't be reached right now.",
-qLbl:"Question",score:"Score",date:"Date",pts:"points",kCor:"correct",kRank:"rank",kStreak:"best streak",nextP:"Next player",
-org:"Lebanese Scout Association",adminT:"Player contacts (organizers only)",endBtn:"End game",endQ:"End the game now? Your score so far will be saved.",endYes:"Yes, end",endNo:"Keep playing",endSaved:n=>`Game ended. ${n} points saved.`,bravo:"Boom! Bravo!",celeGood:["You crushed it!","What a performance!","You've got real leader energy!","That was champion level!"],celeNeed:"We need people like you with us!",celeSoon:"Come on, see you with us soon!",celeOk:"Let's go!",celePts:n=>`${n} points`,copy:"Copy as CSV",dl:"Download CSV",copied:"Copied!",copyFail:"Copy failed",
-errReq:"Please fill in every field.",errPhone:"Please enter a valid phone number.",
-right:["Correct!","Nailed it!","Awesome!","Spot on!"],wrong:"Not quite! The answer is highlighted.",late:"Time's up!",streak:"in a row!",
+qLbl:"Statement",score:"Score",pts:"points",kCor:"correct",kRank:"rank",kStreak:"best streak",nextP:"Next player",
+org:"Lebanese Scout Association",endBtn:"End game",endQ:"End the game now? Your score so far will be saved.",endYes:"Yes, end",endNo:"Keep playing",endSaved:n=>`Game ended. ${n} points saved.`,bravo:"Boom! Bravo!",celeGood:["You crushed it!","What a performance!","You've got real leader energy!","That was champion level!"],celeNeed:"We need people like you with us!",celeSoon:"Come on, see you with us soon!",celeOk:"Let's go!",celePts:n=>`${n} points`,
+errReq:"Please enter your name.",
+tr:"True",fa:"False",next:"Next",finish:"See my result",slide:n=>`From slide ${n}`,right:"Correct!",wrongT:"Not quite. The statement is true.",wrongF:"Not quite. The statement is false.",lateT:"Time's up! The statement is true.",lateF:"Time's up! The statement is false.",streak:n=>`${n} in a row!`,
 hi:n=>`Well done, ${n}!`,saved:"Your score is on the leaderboard.",saving:"Saving your score…",
-saveFail:"Your score couldn't be saved. Ask an organizer.",noDb:"Scores and contacts can't be saved in this view. Open the game signed in to Claude to save results.",
-cat:{p:"Presentation",l:"Leadership",v:"Volunteering & scouting",g:"General knowledge"},of:"/",lang:"عربي"},
-ar:{heroT:"جاهز لتُظهر مهاراتك؟",heroL:"15 سؤالاً سريعاً تُختار عشوائياً من 300. أجب بسرعة لتحصل على نقاط إضافية وتتصدر لوحة المتصدرين!",
-catp:"العرض ولغة الجسد",catl:"القيادة",catv:"التطوع والكشافة",catg:"ثقافة عامة",
-fName:"الاسم الكامل",fPhone:"رقم الهاتف",fGrade:"الصف",fSection:"الشعبة",fProgram:"البرنامج",
-phGrade:"مثلاً الصف العاشر",phSection:"مثلاً B",phProgram:"مثلاً أميركي – عادي",
-start:"ابدأ اللعبة",privacy:"يُحفظ اسمك ورقم هاتفك وصفك ليتمكن المنظمون من التواصل معك لاحقاً. يظهر فقط اسمك وصفك ونتيجتك على لوحة المتصدرين.",
+saveFail:"Your score couldn't be saved. Take a screenshot of your result to share it.",noDb:"Your score isn't saved here. Take a screenshot of your result to share it.",
+lang:"عربي"},
+ar:{heroT:"صح أم خطأ؟",heroL:"15 عبارة عن قائد الوحدة الكشفية. قرر إن كانت كل عبارة صحيحة أم خاطئة، وأجب بسرعة لتحصل على نقاط إضافية!",
+catc:"الشروط والتعيين",catd:"الدور والواجبات",cata:"التقارير والتقييم",catn:"الاحتياجات والمهارات",
+fName:"الاسم الكامل",
+start:"ابدأ اللعبة",privacy:"يظهر اسمك ونتيجتك على لوحة المتصدرين.",
 lbT:"لوحة المتصدرين",lbEmpty:"لا نتائج بعد. كن الأول!",lbLoad:"جارٍ تحميل النتائج…",lbSlow:"تعذر الوصول إلى النتائج حالياً.",
-qLbl:"السؤال",score:"النقاط",date:"التاريخ",pts:"نقطة",kCor:"إجابات صحيحة",kRank:"الترتيب",kStreak:"أفضل سلسلة",nextP:"اللاعب التالي",
-org:"جمعية الكشاف اللبناني",adminT:"بيانات اللاعبين (للمنظمين فقط)",endBtn:"إنهاء اللعبة",endQ:"إنهاء اللعبة الآن؟ ستُحفظ نتيجتك حتى الآن.",endYes:"نعم، أنهِ",endNo:"أكمل اللعب",endSaved:n=>`انتهت اللعبة. تم حفظ ${n} نقطة.`,bravo:"بووم! برافو!",celeGood:["كنت رائعاً!","يا له من أداء!","عندك روح قائد حقيقي!","هذا مستوى الأبطال!"],celeNeed:"نحن بحاجة لأشخاص مثلك معنا!",celeSoon:"يلّا، نراك معنا قريباً!",celeOk:"يلّا!",celePts:n=>`${n} نقطة`,copy:"نسخ كملف CSV",dl:"تنزيل CSV",copied:"تم النسخ!",copyFail:"تعذر النسخ",
-errReq:"يرجى تعبئة جميع الحقول.",errPhone:"يرجى إدخال رقم هاتف صحيح.",
-right:["صحيح!","أحسنت!","رائع!","ممتاز!"],wrong:"ليس تماماً! الإجابة الصحيحة مظللة.",late:"انتهى الوقت!",streak:"على التوالي!",
+qLbl:"العبارة",score:"النقاط",pts:"نقطة",kCor:"إجابات صحيحة",kRank:"الترتيب",kStreak:"أفضل سلسلة",nextP:"اللاعب التالي",
+org:"جمعية الكشاف اللبناني",endBtn:"إنهاء اللعبة",endQ:"إنهاء اللعبة الآن؟ ستُحفظ نتيجتك حتى الآن.",endYes:"نعم، أنهِ",endNo:"أكمل اللعب",endSaved:n=>`انتهت اللعبة. تم حفظ ${n} نقطة.`,bravo:"بووم! برافو!",celeGood:["كنت رائعاً!","يا له من أداء!","عندك روح قائد حقيقي!","هذا مستوى الأبطال!"],celeNeed:"نحن بحاجة لأشخاص مثلك معنا!",celeSoon:"يلّا، نراك معنا قريباً!",celeOk:"يلّا!",celePts:n=>`${n} نقطة`,
+errReq:"يرجى كتابة اسمك.",
+tr:"صح",fa:"خطأ",next:"التالي",finish:"عرض نتيجتي",slide:n=>`من الشريحة ${n}`,right:"إجابة صحيحة!",wrongT:"ليس تماماً. العبارة صحيحة.",wrongF:"ليس تماماً. العبارة خاطئة.",lateT:"انتهى الوقت! العبارة صحيحة.",lateF:"انتهى الوقت! العبارة خاطئة.",streak:n=>`${n} على التوالي!`,
 hi:n=>`أحسنت يا ${n}!`,saved:"نتيجتك على لوحة المتصدرين.",saving:"جارٍ حفظ نتيجتك…",
-saveFail:"تعذر حفظ نتيجتك. اطلب المساعدة من أحد المنظمين.",noDb:"لا يمكن حفظ النتائج والبيانات في هذا العرض. افتح اللعبة بعد تسجيل الدخول إلى Claude لحفظ النتائج.",
-cat:{p:"العرض",l:"القيادة",v:"التطوع والكشافة",g:"ثقافة عامة"},of:"/",lang:"English"}};
-const KEYS=["A","B","C","D"],KEYS_AR=["أ","ب","ج","د"],N=15,TIME=20;
+saveFail:"تعذر حفظ نتيجتك. التقط صورة للشاشة لمشاركتها.",noDb:"لا تُحفظ نتيجتك هنا. التقط صورة للشاشة عند ظهور النتيجة لمشاركتها.",
+lang:"English"}};
+const N=15,TIME=20;
+// The players table is shared with Skills Quest. Its other columns are required, so this game fills them
+// with fixed values, and PROG keeps this game's leaderboard apart from the old one.
+const PROG="unit-leader-tf";
+const signUp=r=>({id:r.pid,name:r.player.name,phone:"0000000",grade:"-",section:"-",program:PROG,lang:r.lang});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ---------- Supabase (optional, set in config.js) ---------- */
@@ -264,9 +257,9 @@ async function sb(path,body){
   const tx=await r.text();return tx?JSON.parse(tx):null;
 }
 const newId=()=>crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
-let regP=null,nextId=0,pausedLeft=null;
-let BANK=[],db=null,uid=null,dl=null,board=[],contacts=[],timerId=0,locked=false,lastId=null;
-let S={lang:"en",screen:"sHome",player:null,deck:[],i:0,score:0,correct:0,streak:0,best:0};
+let regP=null,pausedLeft=null;
+let BANK=[],db=null,board=[],timerId=0,lastId=null;
+let S={lang:"ar",screen:"sHome",player:null,deck:[],i:0,score:0,correct:0,streak:0,best:0};
 
 const t=k=>T[S.lang][k];
 function applyLang(){
@@ -277,7 +270,7 @@ function applyLang(){
   $("langBtn").textContent=L.lang;
   $("noDb").textContent=L.noDb;
   renderBoard();
-  if(S.screen==="sQuiz")renderQ(true);
+  if(S.screen==="sQuiz")renderQ();
   if(S.screen==="sRes")renderRes();
   if(!$("cele").hidden)fillCele();
 }
@@ -285,43 +278,49 @@ function show(id){S.screen=id;document.querySelectorAll(".screen").forEach(s=>s.
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
 function buildDeck(){
-  // balanced pick: roughly 4 from each category, then shuffle
-  const by={p:[],l:[],v:[],g:[]};BANK.forEach((q,i)=>by[q[0]].push(i));
-  const quota={p:4,l:4,v:4,g:3},picked=[];
-  for(const c in quota)picked.push(...shuffle(by[c]).slice(0,quota[c]));
-  return shuffle(picked).map(qi=>({qi,order:shuffle([0,1,2,3]),pick:null}));
+  // every topic in each round, with true and false kept close to even
+  let flip=Math.random()<.5;const out=[];
+  for(const [c,n] of [["c",4],["d",4],["a",4],["n",3]]){
+    const ids=v=>shuffle(BANK.map((q,i)=>i).filter(i=>BANK[i][0]===c&&BANK[i][1]===v));
+    let nt=n/2;if(n%2){nt=flip?Math.ceil(nt):Math.floor(nt)}
+    out.push(...ids(1).slice(0,nt),...ids(0).slice(0,n-nt));
+  }
+  return shuffle(out).map(q=>({q,pick:null,pts:0,run:0}));
 }
 
 /* ---------- registration ---------- */
 $("reg").addEventListener("submit",e=>{
   e.preventDefault();
   const v=id=>$(id).value.trim();
-  const p={name:v("fName"),phone:v("fPhone"),grade:v("fGrade"),section:v("fSection"),program:v("fProgram")};
-  if(Object.values(p).some(x=>!x)){$("regErr").textContent=t("errReq");return}
-  if(!/^\+?[\d\s\-()]{7,20}$/.test(p.phone)||p.phone.replace(/\D/g,"").length<7){$("regErr").textContent=t("errPhone");return}
+  const p={name:v("fName").slice(0,60)};
+  if(!p.name){$("regErr").textContent=t("errReq");return}
   if(!BANK.length)return;
   $("regErr").textContent="";
   S.player=p;S.deck=buildDeck();S.i=0;S.score=0;S.correct=0;S.streak=0;S.best=0;lastId=null;
-  if(SB){S.pid=newId();regP=sb("players",{id:S.pid,name:p.name,phone:p.phone,grade:p.grade,section:p.section,program:p.program,lang:S.lang});regP.catch(e=>console.warn("sign-up not saved",e))}
-  show("sQuiz");renderQ();
+  if(SB){S.pid=newId();regP=sb("players",signUp(gameData()));regP.catch(e=>console.warn("sign-up not saved",e))}
+  show("sQuiz");renderQ();startTimer();
 });
 
 /* ---------- quiz ---------- */
-function renderQ(langOnly){
+function renderQ(){
   const d=S.deck[S.i];if(!d)return;
-  const q=BANK[d.qi],ar=S.lang==="ar",text=ar?q[3]:q[1],opts=ar?q[4]:q[2];
+  const q=BANK[d.q],ar=S.lang==="ar",done=d.pick!==null;
   $("qNum").textContent=(S.i+1)+"/"+N;
-  $("progBar").style.width=(S.i/N*100)+"%";
+  $("progBar").style.width=((S.i+(done?1:0))/N*100)+"%";
   $("qScore").textContent=S.score;
-  const chip=$("qCat");chip.textContent=t("cat")[q[0]];chip.className="chip c-"+q[0];
-  $("qText").textContent=text;
-  const keys=ar?KEYS_AR:KEYS;
-  $("opts").innerHTML=d.order.map((oi,pos)=>`<button type="button" class="opt o${pos}" data-oi="${oi}"><span class="k">${keys[pos]}</span><span>${esc(opts[oi])}</span></button>`).join("");
-  if(d.pick!==null){markAnswer(d)}
-  else if(!langOnly){$("fb").textContent="";startTimer()}
+  $("qCat").textContent=t("cat"+q[0]);$("qCat").className="chip c-"+q[0];
+  $("qText").textContent=q[ar?4:3];
+  for(const [id,v] of [["bT",1],["bF",0]]){const b=$(id);b.disabled=done;b.classList.toggle("right",done&&q[1]===v);b.classList.toggle("dim",done&&q[1]!==v)}
+  $("fb").hidden=!done;
+  if(done){
+    const ok=d.pick===q[1],s=q[1]?"T":"F";
+    $("fbH").textContent=ok?`${t("right")} +${d.pts}${d.run>=3?" · "+t("streak")(d.run):""}`:t((d.pick===-1?"late":"wrong")+s);
+    $("fbE").textContent=q[ar?6:5];$("fbS").textContent=q[2]?t("slide")(q[2]):"";
+    $("nextQ").textContent=t(S.i===N-1?"finish":"next");
+  }
 }
 function startTimer(sec=TIME){
-  clearInterval(timerId);locked=false;
+  clearInterval(timerId);
   const end=Date.now()+sec*1000;S.qEnd=end;
   const tick=()=>{const left=Math.max(0,(end-Date.now())/1000);
     $("tNum").textContent=Math.ceil(left);
@@ -330,52 +329,36 @@ function startTimer(sec=TIME){
     if(left<=0){clearInterval(timerId);answer(-1)}};
   tick();timerId=setInterval(tick,200);
 }
-$("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(b)answer(+b.dataset.oi)});
-addEventListener("keydown",e=>{if(S.screen!=="sQuiz")return;const k="abcd".indexOf(e.key.toLowerCase());const n="1234".indexOf(e.key);const pos=k>=0?k:n;
-  if(pos>=0){const b=$("opts").children[pos];if(b)answer(+b.dataset.oi)}});
-function answer(oi){
-  if(locked||!$("endAsk").hidden)return;const d=S.deck[S.i];if(!d||d.pick!==null)return;
-  locked=true;clearInterval(timerId);
+$("bT").addEventListener("click",()=>answer(1));
+$("bF").addEventListener("click",()=>answer(0));
+function answer(v){
+  const d=S.deck[S.i];if(S.screen!=="sQuiz"||!$("endAsk").hidden||!d||d.pick!==null)return;
+  clearInterval(timerId);
   const left=Math.max(0,(S.qEnd-Date.now())/1000);
-  d.pick=oi;const ok=oi===0;
-  let msg;
-  if(ok){S.correct++;S.streak++;S.best=Math.max(S.best,S.streak);
-    const pts=100+Math.round(left/TIME*50)+(S.streak>=3?25:0);S.score+=pts;
-    const r=t("right");msg=r[Math.floor(Math.random()*r.length)]+" +"+pts;
-    if(S.streak>=3)msg+=` <span class="streak">🔥 ${S.streak} ${t("streak")}</span>`;
-  }else{S.streak=0;msg=oi===-1?t("late"):t("wrong")}
-  markAnswer(d);
-  $("fb").innerHTML=msg;$("qScore").textContent=S.score;
-  nextId=setTimeout(next,ok?1300:2200);
+  d.pick=v;
+  if(v===BANK[d.q][1]){
+    S.correct++;S.streak++;S.best=Math.max(S.best,S.streak);
+    d.run=S.streak;d.pts=100+Math.round(left/TIME*50)+(S.streak>=3?25:0);S.score+=d.pts;
+  }else S.streak=0;
+  renderQ();$("nextQ").focus({preventScroll:true});$("fb").scrollIntoView({block:"nearest"});
 }
-function markAnswer(d){
-  [...$("opts").children].forEach(b=>{const oi=+b.dataset.oi;b.disabled=true;
-    if(oi===0)b.classList.add("right");else if(oi===d.pick)b.classList.add("wrong");else b.classList.add("dim")});
-}
-function next(){
-  S.i++;
-  if(S.i>=N){finish();return}
-  renderQ();
-}
+$("nextQ").addEventListener("click",()=>{
+  if(!$("endAsk").hidden)return;
+  if(S.i>=N-1){finish();return}
+  S.i++;renderQ();startTimer();scrollTo(0,0);
+});
 
 /* ---------- results & saving ---------- */
 // Save one finished (or ended) game. r = a copy of the game's data, so the screen can move on meanwhile.
 async function saveResult(r){
   if(SB){
-    const p=r.player,reg=()=>sb("players",{id:r.pid,name:p.name,phone:p.phone,grade:p.grade,section:p.section,program:p.program,lang:r.lang});
+    const reg=()=>sb("players",signUp(r));
     // the sign-up was sent at Start; if it failed (or the page reloaded), send it again. 409 = already saved.
     try{if(!r.regP)throw 0;await r.regP}catch{try{await reg()}catch(e){if(!String(e.message).startsWith("409"))throw e}}
     await sb("rpc/submit_score",{p_id:r.pid,p_score:r.score,p_correct:r.correct});
     await loadSbBoard();return r.pid;
   }
-  if(!db)throw new Error("nodb");
-  const p=r.player,at=Date.now(),id="r"+at.toString(36)+Math.random().toString(36).slice(2,7);
-  await db.collection("scores").doc(id).set({name:p.name,grade:p.grade,section:p.section,program:p.program,score:r.score,correct:r.correct,at});
-  if(!uid)throw new Error("no user id");
-  const mine=db.doc("contacts/"+uid);
-  await mine.collection("e").doc(id).set({name:p.name,phone:p.phone,grade:p.grade,section:p.section,program:p.program,score:r.score,correct:r.correct,lang:r.lang,at});
-  await mine.set({last:at});
-  return id;
+  throw new Error("nodb");
 }
 const gameData=()=>({player:S.player,pid:S.pid,regP,score:S.score,correct:S.correct,lang:S.lang});
 /* ---------- celebration ---------- */
@@ -413,7 +396,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("cele").hidden)closeCele(
 async function finish(){
   clearInterval(timerId);$("progBar").style.width="100%";
   show("sRes");renderRes();celebrate(S.score);
-  if(!SB&&!db){$("saveMsg").textContent=t("noDb");return}
+  if(!SB){$("saveMsg").textContent=t("noDb");return}
   $("saveMsg").textContent=t("saving");
   const r=gameData();if(SB)lastId=r.pid;
   try{lastId=await saveResult(r);$("saveMsg").textContent=t("saved")}
@@ -433,11 +416,11 @@ $("endNo").addEventListener("click",()=>{
   pausedLeft=null;
 });
 $("endYes").addEventListener("click",async()=>{
-  clearInterval(timerId);clearTimeout(nextId);pausedLeft=null;
+  clearInterval(timerId);pausedLeft=null;
   $("endAsk").hidden=true;$("endBtn").hidden=false;
   const r=gameData(),msg=$("homeMsg");
   goHome();celebrate(r.score);
-  if(!SB&&!db){msg.textContent="";return}
+  if(!SB){msg.textContent="";return}
   msg.textContent=t("saving");
   try{await saveResult(r);msg.textContent=t("endSaved")(r.score)}
   catch(err){msg.textContent=t("saveFail");console.warn(err)}
@@ -455,7 +438,7 @@ function renderRes(){
   renderBoard();
 }
 function goHome(){
-  ["fName","fPhone","fGrade","fSection","fProgram"].forEach(id=>$(id).value="");
+  $("fName").value="";
   S.player=null;S.deck=[];S.pid=null;regP=null;lastId=null;$("homeMsg").textContent="";show("sHome");$("fName").focus();
 }
 $("nextP").addEventListener("click",goHome);
@@ -464,7 +447,7 @@ $("nextP").addEventListener("click",goHome);
 let lbState="load";
 function renderBoard(){
   const rows=board.slice(0,15);
-  const html=rows.length?rows.map((r,i)=>`<li class="${r.id===lastId?"me":""}"><span class="rk">${i+1}</span><span class="nm">${esc(r.name)}<span class="cl">${esc(r.grade)} · ${esc(r.section)} · ${esc(r.program)}</span></span><span class="sc">${esc(r.score)}</span></li>`).join("")
+  const html=rows.length?rows.map((r,i)=>`<li class="${r.id===lastId?"me":""}"><span class="rk">${i+1}</span><span class="nm">${esc(r.name)}</span><span class="sc">${esc(r.score)}</span></li>`).join("")
     :`<li class="empty" style="display:block">${esc(lbState==="load"?t("lbLoad"):lbState==="slow"?t("lbSlow"):t("lbEmpty"))}</li>`;
   $("lbHome").innerHTML=html;$("lbRes").innerHTML=html;
   const idx=board.findIndex(r=>r.id===lastId);
@@ -472,67 +455,28 @@ function renderBoard(){
   if(S.screen==="sRes")$("kRank").textContent=idx>=0?"#"+(idx+1):"–";
 }
 
-/* ---------- admin ---------- */
-const fmtDate=ms=>{const d=new Date(ms);return isNaN(d)?"":d.toLocaleDateString()+" "+d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})};
-function renderAdmin(){
-  $("adminN").textContent="("+contacts.length+")";
-  $("adminRows").innerHTML=contacts.map(c=>`<tr><td>${esc(c.name)}</td><td dir="ltr">${esc(c.phone)}</td><td>${esc(c.grade)}</td><td>${esc(c.section)}</td><td>${esc(c.program)}</td><td>${esc(c.score)}</td><td>${esc(fmtDate(c.at))}</td></tr>`).join("");
-}
-function csv(){
-  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
-  const head=["Name","Phone","Grade","Section","Program","Score","Correct","Language","Date"];
-  return [head.map(q).join(","),...contacts.map(c=>[c.name,c.phone,c.grade,c.section,c.program,c.score,c.correct,c.lang,fmtDate(c.at)].map(q).join(","))].join("\n");
-}
-$("copyCsv").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(csv());$("toolMsg").textContent=t("copied")}catch{$("toolMsg").textContent=t("copyFail")}});
-$("dlCsv").addEventListener("click",async()=>{try{await dl.save({filename:"skills-quest-players.csv",data:"\ufeff"+csv()})}catch(e){console.warn(e)}});
-
-$("langBtn").addEventListener("click",()=>{S.lang=S.lang==="en"?"ar":"en";try{localStorage.setItem("sq-lang",S.lang)}catch{}applyLang()});
+$("langBtn").addEventListener("click",()=>{S.lang=S.lang==="en"?"ar":"en";try{localStorage.setItem("ul-lang",S.lang)}catch{}applyLang()});
 
 /* ---------- boot ---------- */
 async function loadSbBoard(){
-  try{const rows=await sb("rpc/leaderboard",{lim:100});board=Array.isArray(rows)?rows:[];lbState="ok"}
+  try{const rows=await sb("rpc/leaderboard",{lim:100});board=(Array.isArray(rows)?rows:[]).filter(r=>r.program===PROG);lbState="ok"}
   catch(e){if(!board.length)lbState="slow";console.warn(e)}
   renderBoard();
 }
 function connectSb(){loadSbBoard();setInterval(()=>{if(!document.hidden)loadSbBoard()},15000)}
-async function connect(){
-  db=await window.claude.use("db").catch(()=>null);
-  if(!db){$("noDb").style.display="block";lbState="slow";renderBoard();return}
-  const slow=setTimeout(()=>{if(lbState==="load"){lbState="slow";renderBoard()}},10000);
-  db.collection("scores").orderBy("score","desc").limit(200).onSnapshot(snap=>{
-    board=snap.docs.map(d=>({id:d.id,...d.data()}));
-    if(!snap.metadata.fromCache||board.length){clearTimeout(slow);lbState="ok"}
-    renderBoard();
-  },err=>{clearTimeout(slow);lbState="slow";renderBoard();console.warn(err)});
-  try{
-    const u=await window.claude.use("user");
-    uid=u?await u.id():null;
-    const admin=u&&await u.canEdit();
-    if(admin){
-      $("admin").hidden=false;
-      const per={},seen={};
-      const merge=()=>{contacts=Object.values(per).flat().sort((a,b)=>(b.at||0)-(a.at||0));renderAdmin()};
-      db.collection("contacts").onSnapshot(s=>{
-        s.docs.forEach(d=>{const last=d.data().last;if(seen[d.id]===last)return;seen[d.id]=last;
-          db.doc("contacts/"+d.id).collection("e").limit(1000).get().then(q=>{per[d.id]=q.docs.map(x=>x.data());merge()}).catch(e=>console.warn(e))});
-      },e=>console.warn(e));
-      dl=await claude.use("downloads").catch(()=>null);if(dl)$("dlCsv").hidden=false;
-    }
-  }catch(e){console.warn(e)}
-}
 function start(saved){
-  try{const l=localStorage.getItem("sq-lang");if(l==="ar"||l==="en")S.lang=l}catch{}
+  try{const l=localStorage.getItem("ul-lang");if(l==="ar"||l==="en")S.lang=l}catch{}
   if(saved&&saved.screen){Object.assign(S,saved);if(S.screen==="sQuiz"&&!S.deck.length)S.screen="sHome"}
   applyLang();show(S.screen);
-  if(S.screen==="sQuiz")renderQ();
+  if(S.screen==="sQuiz"){renderQ();if(S.deck[S.i].pick===null)startTimer()}
   if(S.screen==="sRes")renderRes();
   window.claude?.hot?.snapshot?.(()=>S);
 }
-fetch("questions.json").then(r=>r.json()).then(b=>{BANK=b;
+fetch("statements.json").then(r=>r.json()).then(b=>{BANK=b;
   window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }).catch(e=>{$("regErr").textContent="Could not load questions.";console.error(e)});
 applyLang();
-if(SB)connectSb();else if(window.claude?.use)connect();else addEventListener("load",()=>{if(window.claude?.use)connect();else{$("noDb").style.display="block";lbState="slow";renderBoard()}});
+if(SB)connectSb();else{$("noDb").style.display="block";lbState="slow";renderBoard()}
 }
 </script>
 </body>
